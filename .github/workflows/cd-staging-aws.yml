@@ -43,9 +43,6 @@ jobs:
             app/go.sum
             app/tools/go.sum
 
-      - name: Download Go modules
-        run: cd app && go mod download
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:

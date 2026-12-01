@@ -33,10 +33,11 @@ ARG VERSION=dev
 ARG BUILD_DATE=unknown
 ARG GIT_COMMIT=unknown
 
-# Build static binary 
+# Build static binary (CGO_ENABLED=0 makes Go use its internal linker, so the binary is static without extra flags).
+# -trimpath removes build paths from the binary (cleaner stack traces, reproducible builds)
 RUN CGO_ENABLED=0 GOOS=linux go build \
-    -a -installsuffix cgo \
-    -ldflags "-s -w -extldflags '-static' -X github.com/information-sharing-networks/signalsd/app/internal/version.version=${VERSION} -X github.com/information-sharing-networks/signalsd/app/internal/version.buildDate=${BUILD_DATE} -X github.com/information-sharing-networks/signalsd/app/internal/version.gitCommit=${GIT_COMMIT}" \
+    -trimpath \
+    -ldflags "-s -w -X github.com/information-sharing-networks/signalsd/app/internal/version.version=${VERSION} -X github.com/information-sharing-networks/signalsd/app/internal/version.buildDate=${BUILD_DATE} -X github.com/information-sharing-networks/signalsd/app/internal/version.gitCommit=${GIT_COMMIT}" \
     -o runtime/signalsd cmd/signalsd/main.go
 
 COPY /app/docs runtime/docs/

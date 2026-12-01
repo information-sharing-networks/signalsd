@@ -38,3 +38,16 @@ updates:
     commit-message:
       prefix: "deps"
       include: "scope"
+
+  # actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

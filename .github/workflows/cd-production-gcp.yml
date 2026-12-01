@@ -53,9 +53,6 @@ jobs:
             app/go.sum
             app/tools/go.sum
 
-      - name: Download Go modules
-        run: cd app && go mod download
-
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
         with:

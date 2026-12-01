@@ -13,4 +13,10 @@ __pycache__/
 
 /tmp/
 
+# local build output and dev artifacts 
+app/signalsd
+app/signalsd-ui
+app/bin/
+app/tmp/
+
 
