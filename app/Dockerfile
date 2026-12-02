@@ -18,17 +18,13 @@ FROM golang:${GO_VERSION}-alpine AS builder
 
 WORKDIR /app
 
-COPY app/go.mod .
-COPY app/go.sum .
-
+# Download Go modules first so dependencies stay cached until go.mod or go.sum changes.
+COPY app/go.mod app/go.sum ./
 RUN go mod download
 
 COPY app .
 
-RUN mkdir runtime
-
-
-# placeholder args for version info
+# placeholder args for version info (kept right before go build to avoid invalidating earlier layers)
 ARG VERSION=dev
 ARG BUILD_DATE=unknown
 ARG GIT_COMMIT=unknown
@@ -38,20 +34,22 @@ ARG GIT_COMMIT=unknown
 RUN CGO_ENABLED=0 GOOS=linux go build \
     -trimpath \
     -ldflags "-s -w -X github.com/information-sharing-networks/signalsd/app/internal/version.version=${VERSION} -X github.com/information-sharing-networks/signalsd/app/internal/version.buildDate=${BUILD_DATE} -X github.com/information-sharing-networks/signalsd/app/internal/version.gitCommit=${GIT_COMMIT}" \
-    -o runtime/signalsd cmd/signalsd/main.go
-
-COPY /app/docs runtime/docs/
-COPY /app/assets runtime/assets/
-COPY /app/web runtime/web
+    -o /out/signalsd ./cmd/signalsd
 
 # --- Create a minimal runtime image using distroless static ---
 # pinned by digest - dependabot updates it
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
-# Copy application files
-COPY --from=builder /app/runtime /app/
-
 WORKDIR /app
+
+# Copy static runtime assets directly from the build context in separate layers (least -> most
+# frequently changed) so code-only rebuilds don't invalidate or re-push these layers.
+COPY app/assets ./assets
+COPY app/web ./web
+COPY app/docs ./docs
+
+# Copy the compiled binary last (changes most frequently)
+COPY --from=builder /out/signalsd ./signalsd
 
 # run as the distroless non-root user (uid 65532)
 USER nonroot

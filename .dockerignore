@@ -1,19 +1,26 @@
-
-.env         
+**/.env*
 .git
-
+.github
 .vscode
-*.swp
-*.swo
 
-.DS_Store
-Thumbs.db
-__pycache__/
-*.pyc
+**/*.swp
+**/*.swo
+**/.DS_Store
+**/Thumbs.db
+**/__pycache__/
+**/*.pyc
 
+# repo-level files not needed by app/Dockerfile
 /tmp/
+/docs/
+/tests/
+/*.md
+Makefile
+build.sh
+docker-compose.yml
+LICENSE
 
-# local build output and dev artifacts 
+# local build output and dev artifacts
 app/signalsd
 app/signalsd-ui
 app/bin/
