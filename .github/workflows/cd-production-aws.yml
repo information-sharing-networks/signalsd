@@ -11,6 +11,10 @@ permissions:
   id-token: write    # Required for OIDC token request to AWS
   contents: read
 
+concurrency:
+  group: deploy-aws-prod
+  cancel-in-progress: false
+
 env:
   ENVIRONMENT: prod
   LOG_LEVEL: info

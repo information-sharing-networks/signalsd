@@ -38,11 +38,14 @@ These settings were set when the services were created.
 
 On each deploy the workflow passes a new image, env vars and secret ARNs to
 `amazon-ecs-deploy-express-service`, which registers a new task definition revision and
-starts a rolling replacement:
+runs ECS Express Mode's default canary deployment (roughly 8–9 minutes in ECS):
 
-1. Fargate starts new tasks; the task-execution role pulls the image from ECR.
-2. Once a new task passes the ALB health check it is registered in the target group.
-3. Old tasks are drained and stopped.
+1. Fargate starts new tasks, pulls the image from ECR, and registers them in the alternate ALB target group once they pass health checks.
+2. **Canary phase (3-minute bake):** ECS shifts 5% of traffic to the new tasks while monitoring the managed `RollbackAlarm` (ALB 4xx/5xx error rate) and deployment circuit breaker.
+3. **Full cutover (3-minute bake):** ECS shifts 100% of traffic to the new tasks, keeping old tasks running for instant rollback if alarms trip.
+4. Old tasks are deregistered, drained, and stopped.
+
+Both deploy workflows serialize per environment (`concurrency` with `cancel-in-progress: false`) so overlapping commits queue cleanly rather than colliding with an in-progress migration or canary rollout. Note that `goose` migrations run before the ECS rollout starts and are not rolled back if ECS triggers an automatic rollback — use expand-and-contract migrations for schema changes that would break the previous revision during the ~4.5-minute overlap window.
 
 ### Authentication
 
