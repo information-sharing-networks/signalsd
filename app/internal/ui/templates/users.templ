@@ -57,9 +57,8 @@ templ GeneratePasswordResetLinkSuccess(response client.GeneratePasswordResetLink
 					<code class="text-sm">{ response.ResetURL }</code>
                     <button class="btn btn-copy" data-text={ response.ResetURL }>Copy</button>
 				</p>
-				<p class="text-sm">
-					<strong>Note:</strong> The user can use the link above to reset their password (the link can only be used once and expires in 30 minutes).
-				</p>
+				<p class="text-sm">The user can use the link above to reset their password.</p>
+				@OneTimeLinkNotice(response.ExpiresIn)
 		</div>
 	</div>
 }
