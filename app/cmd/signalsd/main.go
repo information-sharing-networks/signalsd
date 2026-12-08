@@ -46,6 +46,7 @@ import (
 //	@description	```
 //	@description
 //	@description	**Service accounts**
+//	@description	- **Get credentials**: an admin registers the service account and sends you a one-time setup link.
 //	@description	- **Get a token**: `POST /oauth/token` with `grant_type=client_credentials`, and the client ID and secret as form fields or HTTP Basic auth.
 //	@description	- **Renew it**: request a new token in the same way.
 //	@description	- **Lifetime**: access tokens last 30 minutes.
@@ -237,7 +238,10 @@ import (
 //	@tag.description	Access token issuance and revocation. The signalsd backend acts as an OAuth 2.0 Authorization Server: service accounts use the client_credentials grant, web users use the refresh_token grant. Start here if you are connecting a system to the API.
 
 //	@tag.name			User Authentication
-//	@tag.description	Registration, login and password management for web users. A signed-in user can change their own password here; users who have forgotten their password are sent a one-time link by an admin instead (see *Generate Password Reset Link* in the admin API docs). Use the OAuth 2.0 endpoints to obtain access tokens.
+//	@tag.description	Login for web users. Use the OAuth 2.0 endpoints to renew access tokens.
+//
+//	@tag.name			User Accounts
+//	@tag.description	Registration and password management for web users. A signed-in user can change their own password here; users who have forgotten their password are sent a one-time link by an admin instead (see *Generate Password Reset Link* in the admin API docs).
 
 //	@tag.name			Service Accounts
 //	@tag.description	Manage a service account's own credentials (used for system-to-system access). Service accounts are registered by an admin (see the admin API docs). Use the OAuth 2.0 endpoints to exchange service account credentials for an access token.
@@ -270,10 +274,13 @@ import (
 //	@tag.description	Register service accounts and reissue their credentials
 
 //	@tag.name			Account Management
-//	@tag.description	Manage user accounts and service accounts
+//	@tag.description	Manage user accounts and service accounts. Web users register themselves (see *Register User* in the client API docs): the first user to register is granted the siteadmin role, and everyone after that gets the member role.
 
 //	@tag.name			Site Admin
-//	@tag.description	Service health, version and site tools. The health checks and version endpoints are public. The site reset endpoint only works in environments configured as 'dev'.
+//	@tag.description	Site tools. The site reset endpoint only works in environments configured as 'dev'.
+//
+//	@tag.name			Operations
+//	@tag.description	Service health checks and version. These endpoints are public.
 
 //	@tag.name			One-time Links (browser pages)
 //	@tag.description	These endpoints should not be called directly. Some admin endpoints, for instance *Register Service Account* and *Generate Password Reset Link*, return a one time link URL that the user then opens in their browser to interact with the auth system. These endpoints return the HTML used in the one-time links. The URLs do not need an access token - the link is itself the credential - and should be treated as secrets.

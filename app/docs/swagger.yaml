@@ -864,6 +864,18 @@ definitions:
         example: session expired, please log in again
         type: string
     type: object
+  version.Info:
+    properties:
+      build_date:
+        example: "2025-01-01T12:00:00Z"
+        type: string
+      git_commit:
+        example: abc123
+        type: string
+      version:
+        example: v1.0.0
+        type: string
+    type: object
 info:
   contact: {}
   description: |-
@@ -888,6 +900,7 @@ info:
     ```
 
     **Service accounts**
+    - **Get credentials**: an admin registers the service account and sends you a one-time setup link.
     - **Get a token**: `POST /oauth/token` with `grant_type=client_credentials`, and the client ID and secret as form fields or HTTP Basic auth.
     - **Renew it**: request a new token in the same way.
     - **Lifetime**: access tokens last 30 minutes.
@@ -1142,7 +1155,7 @@ paths:
       - BearerAccessToken: []
       summary: Change Password (self service)
       tags:
-      - User Authentication
+      - User Accounts
   /api/auth/register:
     post:
       description: |-
@@ -1177,7 +1190,7 @@ paths:
             $ref: '#/definitions/responses.ErrorResponse'
       summary: Register User
       tags:
-      - User Authentication
+      - User Accounts
   /api/auth/service-accounts/rotate-secret:
     post:
       consumes:
@@ -2680,6 +2693,36 @@ paths:
       summary: Signal Search (all signal types, across your ISNs)
       tags:
       - Search Signals
+  /health/live:
+    get:
+      description: Check if the signalsd http service is alive and responding.
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK - Service is alive
+          schema:
+            type: string
+      summary: Liveness Check
+      tags:
+      - Operations
+  /health/ready:
+    get:
+      description: Check if the signalsd service is ready to accept traffic.
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK - Service is ready
+          schema:
+            type: string
+        "503":
+          description: Service Unavailable - Database connection failed
+          schema:
+            type: string
+      summary: Readiness Check
+      tags:
+      - Operations
   /oauth/revoke:
     post:
       consumes:
@@ -2826,6 +2869,17 @@ paths:
       summary: Get Access Token (OAuth 2.0 token endpoint)
       tags:
       - OAuth 2.0
+  /version:
+    get:
+      description: Returns the current API version details
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/version.Info'
+      summary: Get API Version
+      tags:
+      - Operations
 produces:
 - application/json
 securityDefinitions:
@@ -2841,11 +2895,13 @@ tags:
     grant, web users use the refresh_token grant. Start here if you are connecting
     a system to the API.'
   name: OAuth 2.0
-- description: Registration, login and password management for web users. A signed-in
-    user can change their own password here; users who have forgotten their password
-    are sent a one-time link by an admin instead (see *Generate Password Reset Link*
-    in the admin API docs). Use the OAuth 2.0 endpoints to obtain access tokens.
+- description: Login for web users. Use the OAuth 2.0 endpoints to renew access tokens.
   name: User Authentication
+- description: Registration and password management for web users. A signed-in user
+    can change their own password here; users who have forgotten their password are
+    sent a one-time link by an admin instead (see *Generate Password Reset Link* in
+    the admin API docs).
+  name: User Accounts
 - description: Manage a service account's own credentials (used for system-to-system
     access). Service accounts are registered by an admin (see the admin API docs).
     Use the OAuth 2.0 endpoints to exchange service account credentials for an access
@@ -2860,3 +2916,5 @@ tags:
   name: Search Signals
 - description: Track the status of submitted batches
   name: Batches
+- description: Service health checks and version. These endpoints are public.
+  name: Operations

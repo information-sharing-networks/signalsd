@@ -271,16 +271,6 @@ definitions:
         example: Sample Signal @example.org
         type: string
     type: object
-  handlers.CreateUserRequest:
-    properties:
-      email:
-        example: example@example.com
-        type: string
-      password:
-        description: passwords must be at least 11 characters long
-        example: lkIB53@6O^Y
-        type: string
-    type: object
   handlers.GeneratePasswordResetLinkResponse:
     properties:
       account_id:
@@ -297,6 +287,44 @@ definitions:
         type: string
       user_email:
         example: user@example.com
+        type: string
+    type: object
+  handlers.Isn:
+    properties:
+      created_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+      detail:
+        example: Sample ISN description
+        type: string
+      id:
+        example: 67890684-3b14-42cf-b785-df28ce570400
+        type: string
+      is_in_use:
+        description: IsInUse is false if the ISN has been disabled
+        example: true
+        type: boolean
+      owner_account_id:
+        description: OwnerAccountID is the account ID of the admin that owns the ISN
+        example: a38c99ed-c75c-4a4a-a901-c9485cf93cf3
+        type: string
+      slug:
+        description: Slug is the URL-friendly identifier generated from the title
+        example: sample-isn
+        type: string
+      title:
+        example: Sample ISN @example.org
+        type: string
+      updated_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+      visibility:
+        description: Visibility is private (signals visible to ISN members only) or
+          public (signals visible to anyone)
+        enum:
+        - public
+        - private
+        example: private
         type: string
     type: object
   handlers.IsnAccount:
@@ -343,6 +371,58 @@ definitions:
         type: boolean
       isn_id:
         example: 67890684-3b14-42cf-b785-df28ce570400
+        type: string
+      updated_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+    type: object
+  handlers.IsnAndLinkedInfo:
+    properties:
+      isn:
+        $ref: '#/definitions/handlers.Isn'
+      signal_types:
+        description: SignalTypes lists the signal types registered on the ISN (omitted
+          if there are none)
+        items:
+          $ref: '#/definitions/handlers.SignalType'
+        type: array
+    type: object
+  handlers.IsnSignalTypeDetail:
+    properties:
+      content_kind:
+        enum:
+        - json
+        - document
+        - event
+        example: json
+        type: string
+      created_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+      detail:
+        example: Sample signal type description
+        type: string
+      id:
+        example: 67890684-3b14-42cf-b785-df28ce570400
+        type: string
+      is_in_use:
+        description: whether the signal type is enabled on this ISN
+        example: true
+        type: boolean
+      readme_url:
+        example: https://github.com/user/project/blob/main/sample-signal-type/2025-01-01/readme.md
+        type: string
+      schema_url:
+        example: https://github.com/user/project/blob/main/sample-signal-type/2025-01-01/schema.json
+        type: string
+      sem_ver:
+        example: ""
+        type: string
+      slug:
+        example: sample-signal-type
+        type: string
+      title:
+        example: Sample Signal Type
         type: string
       updated_at:
         example: "2025-06-03T13:47:47.331787+01:00"
@@ -499,6 +579,49 @@ definitions:
         example: 1
         type: integer
     type: object
+  handlers.SignalType:
+    properties:
+      content_kind:
+        enum:
+        - json
+        - document
+        - event
+        example: json
+        type: string
+      created_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+      detail:
+        example: Sample signal type description
+        type: string
+      id:
+        example: 67890684-3b14-42cf-b785-df28ce570400
+        type: string
+      is_in_use:
+        description: IsInUse shows whether the signal type is enabled on this ISN
+        example: true
+        type: boolean
+      readme_url:
+        description: ReadmeURL is empty if no readme was supplied
+        example: https://example.com/readme.md
+        type: string
+      schema_url:
+        description: SchemaURL is empty if signals are not validated against a schema
+        example: https://example.com/schema.json
+        type: string
+      sem_ver:
+        example: 1.0.0
+        type: string
+      slug:
+        example: sample-signal-type
+        type: string
+      title:
+        example: Sample Signal Type
+        type: string
+      updated_at:
+        example: "2025-06-03T13:47:47.331787+01:00"
+        type: string
+    type: object
   handlers.SignalTypeDetail:
     properties:
       content_kind:
@@ -572,15 +695,6 @@ definitions:
         description: whether this signal type version is enabled on the ISN
         example: false
         type: boolean
-    type: object
-  handlers.UpdatePasswordRequest:
-    properties:
-      current_password:
-        example: lkIB53@6O^Y
-        type: string
-      new_password:
-        example: ue6U>&X3j570
-        type: string
     type: object
   handlers.UpdateSignalRoutingConfigRequest:
     properties:
@@ -693,6 +807,7 @@ info:
     ```
 
     **Service accounts**
+    - **Get credentials**: an admin registers the service account and sends you a one-time setup link.
     - **Get a token**: `POST /oauth/token` with `grant_type=client_credentials`, and the client ID and secret as form fields or HTTP Basic auth.
     - **Renew it**: request a new token in the same way.
     - **Lifetime**: access tokens last 30 minutes.
@@ -2003,79 +2118,6 @@ paths:
       summary: Submit New Password
       tags:
       - One-time Links (browser pages)
-  /api/auth/password/reset:
-    put:
-      description: |
-        Changes the password of the signed-in user.
-
-        The caller must supply a valid access token and their current password. The new password must be at least 11 characters.
-
-        On success all the user's sessions are ended (their refresh tokens are revoked), including the current one, so they will need to log in again when their access token expires.
-
-        Users who have forgotten their password can't use this endpoint, since they have no current password to supply - an admin has to issue them a one-time reset link instead (see *Generate Password Reset Link* in the admin API docs).
-      parameters:
-      - description: user details
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.UpdatePasswordRequest'
-      responses:
-        "204":
-          description: No Content
-        "400":
-          description: malformed_body | password_too_short
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-        "401":
-          description: authorization_error | access_token_expired | authentication_error
-            (incorrect current password)
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-        "500":
-          description: database_error | internal_error
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-      security:
-      - BearerAccessToken: []
-      summary: Change Password (self service)
-      tags:
-      - User Authentication
-  /api/auth/register:
-    post:
-      description: |-
-        Registers a web user with an email address and a password.
-
-        The first user created is granted the "siteadmin" role and has super-user access to the site. Everyone who registers after that gets the "member" role.
-        New members can't access any information beyond the public data on the site until an admin grants them access to an ISN.
-
-        Site admins can grant other users the "isnadmin" role.
-        ISN admins can create ISNs and service accounts, and grant other accounts permission to read or write to the ISNs they own.
-      parameters:
-      - description: user details
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.CreateUserRequest'
-      responses:
-        "201":
-          description: Created
-        "400":
-          description: malformed_body | password_too_short
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-        "409":
-          description: resource_already_exists
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-        "500":
-          description: database_error | internal_error
-          schema:
-            $ref: '#/definitions/responses.ErrorResponse'
-      summary: Register User
-      tags:
-      - User Authentication
   /api/auth/service-accounts/register:
     post:
       description: |
@@ -2213,6 +2255,36 @@ paths:
       summary: Service Account Setup
       tags:
       - One-time Links (browser pages)
+  /api/isn:
+    get:
+      description: get a list of the configured ISNs (any authenticated account can
+        use this endpoint - private ISNs are included)
+      parameters:
+      - default: false
+        description: Include inactive ISNs
+        in: query
+        name: include_inactive
+        type: boolean
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.Isn'
+            type: array
+        "401":
+          description: authorization_error | access_token_expired
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: database_error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      security:
+      - BearerAccessToken: []
+      summary: Get ISN configurations
+      tags:
+      - ISN Discovery
   /api/isn/:
     post:
       description: |-
@@ -2271,6 +2343,38 @@ paths:
       tags:
       - ISN Configuration
   /api/isn/{isn_slug}:
+    get:
+      description: Returns details about the ISN (any authenticated account can use
+        this endpoint)
+      parameters:
+      - description: ISN slug
+        example: sample-isn
+        in: path
+        name: isn_slug
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.IsnAndLinkedInfo'
+        "401":
+          description: authorization_error | access_token_expired
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: resource_not_found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: database_error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      security:
+      - BearerAccessToken: []
+      summary: Get an ISN configuration
+      tags:
+      - ISN Discovery
     put:
       description: |-
         Update the ISN configuration
@@ -2425,7 +2529,100 @@ paths:
       summary: Grant/Revoke ISN Access
       tags:
       - ISN Permissions
+  /api/isn/{isn_slug}/signal-types:
+    get:
+      description: |-
+        Get the signal types that have been added to the ISN.
+
+        is_in_use shows whether the registered signal type is enabled on this ISN.
+        Signal types that are disabled on the ISN are only returned when include_inactive=true.
+
+        This endpoint can be used by any authenticated account.
+      parameters:
+      - description: ISN slug
+        example: sample-isn
+        in: path
+        name: isn_slug
+        required: true
+        type: string
+      - default: false
+        description: Include signal types that are disabled on the ISN
+        in: query
+        name: include_inactive
+        type: boolean
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.IsnSignalTypeDetail'
+            type: array
+        "401":
+          description: authorization_error | access_token_expired
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: resource_not_found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: database_error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      security:
+      - BearerAccessToken: []
+      summary: Get ISN Signal Types
+      tags:
+      - ISN Discovery
   /api/isn/{isn_slug}/signal-types/{signal_type_slug}/v{sem_ver}:
+    get:
+      description: |-
+        Get a signal type that has been added to the ISN.
+
+        is_in_use shows whether the signal type is enabled on this ISN.
+
+        This endpoint can be used by any authenticated account.
+      parameters:
+      - description: ISN slug
+        example: sample-isn
+        in: path
+        name: isn_slug
+        required: true
+        type: string
+      - description: signal type slug
+        example: sample-signal-type
+        in: path
+        name: signal_type_slug
+        required: true
+        type: string
+      - description: version
+        example: 1.0.0
+        in: path
+        name: sem_ver
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.IsnSignalTypeDetail'
+        "401":
+          description: authorization_error | access_token_expired
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: resource_not_found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: database_error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      security:
+      - BearerAccessToken: []
+      summary: Get an ISN Signal Type
+      tags:
+      - ISN Discovery
     put:
       description: |-
         Enable or disable a signal type for a specific ISN
@@ -2550,7 +2747,7 @@ paths:
             type: string
       summary: Liveness Check
       tags:
-      - Site Admin
+      - Operations
   /health/ready:
     get:
       description: Check if the signalsd service is ready to accept traffic.
@@ -2567,7 +2764,7 @@ paths:
             type: string
       summary: Readiness Check
       tags:
-      - Site Admin
+      - Operations
   /oauth/revoke:
     post:
       consumes:
@@ -2724,7 +2921,7 @@ paths:
             $ref: '#/definitions/version.Info'
       summary: Get API Version
       tags:
-      - Site Admin
+      - Operations
 produces:
 - application/json
 securityDefinitions:
@@ -2740,11 +2937,11 @@ tags:
     grant, web users use the refresh_token grant. Start here if you are connecting
     a system to the API.'
   name: OAuth 2.0
-- description: Registration, login and password management for web users. A signed-in
-    user can change their own password here; users who have forgotten their password
-    are sent a one-time link by an admin instead (see *Generate Password Reset Link*
-    in the admin API docs). Use the OAuth 2.0 endpoints to obtain access tokens.
+- description: Login for web users. Use the OAuth 2.0 endpoints to renew access tokens.
   name: User Authentication
+- description: Find the Information Sharing Networks (ISNs) and the signal types available
+    in them. Any authenticated account can use these endpoints.
+  name: ISN Discovery
 - description: Create and manage Information Sharing Networks (ISNs) and the signal
     types used in them. These endpoints can only be used by accounts that have a siteadmin
     or isnadmin role, and ISN admins can only update the ISNs they own.
@@ -2758,12 +2955,15 @@ tags:
   name: Signals Routing
 - description: Register service accounts and reissue their credentials
   name: Service Account Admin
-- description: Manage user accounts and service accounts
+- description: 'Manage user accounts and service accounts. Web users register themselves
+    (see *Register User* in the client API docs): the first user to register is granted
+    the siteadmin role, and everyone after that gets the member role.'
   name: Account Management
-- description: Service health, version and site tools. The health checks and version
-    endpoints are public. The site reset endpoint only works in environments configured
+- description: Site tools. The site reset endpoint only works in environments configured
     as 'dev'.
   name: Site Admin
+- description: Service health checks and version. These endpoints are public.
+  name: Operations
 - description: These endpoints should not be called directly. Some admin endpoints,
     for instance *Register Service Account* and *Generate Password Reset Link*, return
     a one time link URL that the user then opens in their browser to interact with

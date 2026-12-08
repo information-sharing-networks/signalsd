@@ -50,7 +50,7 @@ type UpdatePasswordRequest struct {
 // RegisterUser godoc
 //
 //	@Summary		Register User
-//	@Tags			User Authentication
+//	@Tags			User Accounts
 //
 //	@Param			request	body	handlers.CreateUserRequest	true	"user details"
 //	@Description	Registers a web user with an email address and a password.
@@ -165,7 +165,7 @@ func (u *UserHandler) RegisterUser(w http.ResponseWriter, r *http.Request) error
 //	@Description
 //	@Description	Users who have forgotten their password can't use this endpoint, since they have no current password to supply - an admin has to issue them a one-time reset link instead (see *Generate Password Reset Link* in the admin API docs).
 //	@Description
-//	@Tags		User Authentication
+//	@Tags		User Accounts
 //
 //	@Param		request	body	handlers.UpdatePasswordRequest	true	"user details"
 //	@Success	204

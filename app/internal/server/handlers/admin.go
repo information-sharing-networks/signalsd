@@ -125,7 +125,7 @@ func (a *AdminHandler) ResetEnv(w http.ResponseWriter, r *http.Request) error {
 //
 //	@Summary		Readiness Check
 //	@Description	Check if the signalsd service is ready to accept traffic.
-//	@Tags			Site Admin
+//	@Tags			Operations
 //	@Produce		plain
 //
 //	@Success		200	{string}	string	"OK - Service is ready"
@@ -153,7 +153,7 @@ func (a *AdminHandler) Readiness(w http.ResponseWriter, r *http.Request) error {
 //
 //	@Summary		Liveness Check
 //	@Description	Check if the signalsd http service is alive and responding.
-//	@Tags			Site Admin
+//	@Tags			Operations
 //	@Produce		plain
 //
 //	@Success		200	{string}	string	"OK - Service is alive"
@@ -170,7 +170,7 @@ func (a *AdminHandler) Liveness(w http.ResponseWriter, r *http.Request) error {
 //
 //	@Summary		Get API Version
 //	@Description	Returns the current API version details
-//	@Tags			Site Admin
+//	@Tags			Operations
 //
 //	@Success		200	{object}	version.Info
 //

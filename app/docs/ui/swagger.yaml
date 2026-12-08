@@ -24,6 +24,7 @@ info:
     ```
 
     **Service accounts**
+    - **Get credentials**: an admin registers the service account and sends you a one-time setup link.
     - **Get a token**: `POST /oauth/token` with `grant_type=client_credentials`, and the client ID and secret as form fields or HTTP Basic auth.
     - **Renew it**: request a new token in the same way.
     - **Lifetime**: access tokens last 30 minutes.

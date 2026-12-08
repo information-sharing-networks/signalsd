@@ -95,3 +95,12 @@ templ HomeRedirectScript() {
 templ RoutingTableScript() {
   <script src="/static/js/routing-table.js"></script>
 }
+// OneTimeLinkNotice reminds the admin that a generated link can only be used once and expires,
+// so they can pass this on to the recipient. expiresIn is the link lifetime in seconds, as returned by the API.
+templ OneTimeLinkNotice(expiresIn int) {
+	@NoticeAlert() {
+		This link can only be used once and expires in { formatLinkExpiry(expiresIn) }.
+		Please make sure the recipient is aware of this when you send it to them.
+		If the link expires before it is used, generate a new one from this page.
+	}
+}
