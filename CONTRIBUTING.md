@@ -104,6 +104,18 @@ SQL queries are kept in `app/sql/queries/`. Run `make sqlc` to regenerate the ty
 - Update Swagger annotations in handler code
 - Run `make docs` to regenerate the OpenAPI docs (this runs automatically when Air rebuilds the app)
 
+### Endpoint paths
+
+New endpoints should follow the existing path layout:
+
+- `/api/admin/...` - site-wide administration, such as accounts, roles and signal type definitions
+- `/api/isn/{isn_slug}/...` - anything about one ISN, including administering it; the account's role and ISN permissions decide who can use each endpoint
+- `/api/auth/...` - authentication and account setup: login, registration, passwords and the one-time links. Service account registration and credential reissue are also here.
+
+the documentation is divided into three sections (`/docs`,`/admin-docs/`,`/ui-docs`)
+
+`@Tags` annotations in the swagger docs control which section the endpoint appears in (see `app/scripts/generate-swagger.sh`) 
+
 ## User Interface
 
 UI templates are built with [templ](https://templ.guide/). Run `make templ` to regenerate template code after editing `.templ` files (this runs automatically when Air rebuilds the app). For details on modifying, replacing or disabling the UI, see the [UI Documentation](app/internal/ui/README.md).
