@@ -70,6 +70,7 @@ jobs:
 
           docker buildx build --build-arg GO_VERSION=${GO_VERSION} \
           --platform linux/amd64 \
+          --provenance=false \
           -f app/Dockerfile \
           --build-arg VERSION=${VERSION} \
           --build-arg BUILD_DATE=${BUILD_DATE} \

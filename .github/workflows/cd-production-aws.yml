@@ -68,6 +68,12 @@ jobs:
             --image-tag ${{ github.sha }} \
             --image-manifest "$MANIFEST"
 
+          # release- prefix lets the ECR lifecycle policy retain the last N releases
+          aws ecr put-image --repository-name signalsd \
+            --region ${{ env.REGION }} \
+            --image-tag release-${{ github.sha }} \
+            --image-manifest "$MANIFEST"
+
           aws ecr put-image --repository-name signalsd \
             --region ${{ env.REGION }} \
             --image-tag latest \
