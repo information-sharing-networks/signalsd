@@ -66,11 +66,12 @@ These tools are defined in a separate module, `app/tools/go.mod`, so that their 
 
 The Go version is set by the `go` line in `app/go.mod` (the docker image and the CI builds use the same version). To upgrade:
 
-1. Update the `go` line in `app/go.mod`
+1. Update the `go` line in `app/go.mod` and `app/tools/go.mod`
 2. `make docker-build` - rebuild the image with the new toolchain
 3. `make update-tools` - upgrade the go tools (older versions may not support the new Go release)
-4. `make check` - confirm everything passes
-5. Commit changes
+4. `make docker-up` - start the service
+5. `make check` - confirm everything passes
+6. Commit changes
 
 Other developers will need to rebuild their image (`make docker-build`) and upgrade their local Go installation.
 

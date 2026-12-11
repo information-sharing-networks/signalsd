@@ -157,13 +157,13 @@ vuln:
 	@docker compose exec $(APP_SERVICE) sh -c "cd /signalsd/app && $(GO_TOOL) govulncheck ./..."
 
 
-# Upgrade the go tools listed in app/tools/go.mod (staticcheck, govulncheck, sqlc etc) and set its go
-# version to match app/go.mod. The templ runtime in app/go.mod is then set to the same version as the templ cli.
-# Run after bumping the go version in app/go.mod and rebuilding the image (make docker-build) -
-# the tools must support the new Go version. Then run make check and commit the go.mod and go.sum files in app and app/tools.
+# Upgrade the go tools listed in app/tools/go.mod (staticcheck, govulncheck, sqlc etc) and set the
+# templ runtime in app/go.mod to the same version as the templ cli.
+# Run after bumping the go version in app/go.mod and app/tools/go.mod and rebuilding the image (make docker-build) -
+# the tools must support the new Go version. Then run make docker-up, make check and commit the go.mod and go.sum files in app and app/tools.
 update-tools:
 	@echo "🔧 Updating go tools..."
-	@docker compose exec $(APP_SERVICE) sh -c "cd /signalsd/app/tools && go mod edit -go=$(GO_VERSION) && go get tool && go mod tidy && cd .. && go get github.com/a-h/templ@$$(go list -modfile=tools/go.mod -m -f '{{.Version}}' github.com/a-h/templ) && go mod tidy"
+	@docker compose run --rm --no-deps $(APP_SERVICE) sh -c "cd /signalsd/app/tools && go get tool && go mod tidy && TEMPL_VER=\$$(go list -m -f '{{.Version}}' github.com/a-h/templ) && cd .. && go get github.com/a-h/templ@\$$TEMPL_VER && go mod tidy"
 
 # Clean build artifacts
 clean:
