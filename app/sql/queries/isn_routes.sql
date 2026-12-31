@@ -21,7 +21,7 @@ INSERT INTO routing_rules (
     isn_id,
     rule_sequence
 ) VALUES (gen_random_uuid(), NOW(), $1, $2, $3, $4, $5, $6)
-RETURNING id, signal_routing_config_id, match_pattern, operator, is_case_insensitive, isn_id, rule_sequence, created_at;
+RETURNING id, signal_routing_config_id, match_pattern, "operator", is_case_insensitive, isn_id, rule_sequence, created_at;
 
 -- name: GetSignalRoutingConfigs :many
 -- Loads all signal types that have a routing field and at least one route defined

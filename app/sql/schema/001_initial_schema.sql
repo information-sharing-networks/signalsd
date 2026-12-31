@@ -227,7 +227,7 @@ CREATE TABLE routing_rules (
     is_case_insensitive bool NOT NULL,
     isn_id UUID NOT NULL,
     rule_sequence INTEGER NOT NULL,
-    CONSTRAINT operator_check CHECK (operator IN ('matches', 'equals','does_not_match','does_not_equal')),
+    CONSTRAINT operator_check CHECK ("operator" IN ('matches', 'equals','does_not_match','does_not_equal')),
     CONSTRAINT unique_sequence_per_rule UNIQUE (signal_routing_config_id, rule_sequence),
     CONSTRAINT fk_routing_rules_field FOREIGN KEY (signal_routing_config_id) REFERENCES signal_routing_configs(id) ON DELETE CASCADE,
     CONSTRAINT fk_routing_rules_isn FOREIGN KEY (isn_id) REFERENCES isn(id) ON DELETE CASCADE
